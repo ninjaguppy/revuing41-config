@@ -1,0 +1,35 @@
+/*
+ * DIODE TEST FIRMWARE (diode-test branch only, do not merge).
+ *
+ * Scans the matrix as if every diode were soldered backwards (row2col instead
+ * of the Reviung41's normal col2row).
+ *   - Most keys now work and Q/F/P/Esc stop  -> the diodes are reversed.
+ *   - Nothing changes / still mostly dead     -> diodes are fine; check the
+ *     controller pin solder joints and switches instead.
+ *
+ * In row2col the column pins become inputs, so the pull-downs move from the
+ * row pins to the column pins.
+ */
+
+&kscan0 {
+    diode-direction = "row2col";
+
+    col-gpios
+        = <&pro_micro 4 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+        , <&pro_micro 5 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+        , <&pro_micro 6 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+        , <&pro_micro 7 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+        , <&pro_micro 8 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+        , <&pro_micro 9 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+        ;
+
+    row-gpios
+        = <&pro_micro 21 GPIO_ACTIVE_HIGH>
+        , <&pro_micro 20 GPIO_ACTIVE_HIGH>
+        , <&pro_micro 19 GPIO_ACTIVE_HIGH>
+        , <&pro_micro 18 GPIO_ACTIVE_HIGH>
+        , <&pro_micro 15 GPIO_ACTIVE_HIGH>
+        , <&pro_micro 14 GPIO_ACTIVE_HIGH>
+        , <&pro_micro 16 GPIO_ACTIVE_HIGH>
+        ;
+};
