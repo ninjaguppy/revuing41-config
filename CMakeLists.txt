@@ -1,0 +1,4 @@
+zephyr_include_directories(include)
+
+target_sources_ifdef(CONFIG_BT_STATUS_LED app PRIVATE src/bt_status_led.c)
+target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_BT_STATUS_LED app PRIVATE src/behavior_bt_status_led.c)

@@ -1,0 +1,121 @@
+/*
+ * Copyright (c) 2020 The ZMK Contributors
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/outputs.h>
+#include <behaviors/bt_status_led.dtsi>
+
+&mt {
+    flavor = "tap-preferred";
+    tapping-term-ms = <200>;
+};
+
+/ {
+    behaviors {
+        hm: homerow_mods {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <200>;
+            quick-tap-ms = <0>;
+            flavor = "tap-preferred";
+            bindings = <&kp>, <&kp>;
+        };
+
+        td: tapdance {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <150>;
+            quick-tap-ms = <0>;
+            flavor = "tap-preferred";
+            bindings = <&kp>, <&kp>;
+        };
+    };
+
+    macros {
+        // Deep sleep on demand. Holds &soft_off for 1.5 s so you have time to let go
+        // of the thumb keys: a key still held when it powers off wakes it right back up.
+        sleep_now: sleep_now {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&macro_tap_time 1500 &macro_tap &soft_off>;
+        };
+    };
+
+    // After &sleep_now, any key wakes the board (same as the 30-min idle sleep).
+    // Without this, only the reset button would wake it.
+    soft_off_wakers {
+        compatible = "zmk,soft-off-wakeup-sources";
+        wakeup-sources = <&kscan0>;
+    };
+
+    // Hold both outer thumbs (Tab/L2 + Grave/L1) to reach the system layer.
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+        system {
+            if-layers = <1 2>;
+            then-layer = <4>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        // Thumb row (Reviung41 has 5 thumb keys, center is the wide bar):
+        //   TAB/L2   SPACE/L3   [ RET ]   BSPC   GRAVE/L1
+        // Hold TAB/L2 + GRAVE/L1 together for the system layer (Bluetooth, sleep).
+
+        default_layer {
+            bindings = <
+&none                             &kp Q       &kp W       &kp F        &kp P         &td CARET B        &kp J    &kp L         &kp U         &kp Y       &kp SEMI        &kp BSLH
+&mt RS(RA(RC(RIGHT_GUI))) ESCAPE  &hm LGUI A  &hm LALT R  &hm LCTRL S  &hm LSHIFT T  &td MINUS G        &kp M    &hm LSHIFT N  &hm RCTRL E   &hm RALT I  &hm LGUI O      &kp SQT
+&none                             &kp Z       &kp X       &kp C        &td PLUS D    &td LS(MINUS) V    &kp K    &kp H         &td LT COMMA  &td GT DOT  &td EQUAL FSLH  &kp RIGHT_SHIFT
+                                                          &lt 2 TAB    &lt 3 SPACE   &kp RET            &kp BSPC      &lt 1 GRAVE
+            >;
+        };
+
+        symbols_layer {
+            bindings = <
+&trans  &kp EXCL  &kp AT    &kp HASH      &kp DLLR    &kp PRCNT    &kp CARET  &kp AMPS  &kp STAR  &kp LPAR  &kp RPAR   &trans
+&trans  &kp LGUI  &kp LALT  &hm LCTRL F3  &kp LSHIFT  &kp MINUS    &kp LBRC   &kp LPAR  &kp RPAR  &kp RBRC  &kp BSLH   &trans
+&trans  &trans    &trans    &trans        &kp PLUS    &kp UNDER    &none      &kp LBKT  &kp RBKT  &kp PIPE  &kp EQUAL  &trans
+                            &trans        &kp SPACE   &kp RET      &kp BSPC   &trans
+            >;
+        };
+
+        numpad_layer {
+            bindings = <
+&trans  &kp C_VOL_UP  &kp C_PP  &kp LPAR  &kp RPAR  &kp CARET    &kp MINUS  &kp N7    &kp N8   &kp N9  &kp FSLH   &trans
+&trans  &kp C_VOL_DN  &kp Y     &kp LBRC  &kp RBRC  &kp MINUS    &kp PLUS   &kp N4    &kp N5   &kp N6  &kp STAR   &trans
+&trans  &kp Z         &kp X     &kp LBKT  &kp RBKT  &kp UNDER    &kp AMPS   &kp N1    &kp N2   &kp N3  &kp EQUAL  &kp COMMA
+                                &trans    &none     &kp N0       &kp BSPC   &lt 1 DOT
+            >;
+        };
+
+        navigation_layer {
+            bindings = <
+&none  &none  &none  &none  &none  &none    &none     &none     &none   &none      &none  &none
+&none  &none  &none  &none  &none  &none    &kp LEFT  &kp DOWN  &kp UP  &kp RIGHT  &none  &none
+&none  &none  &none  &none  &none  &none    &none     &none     &none   &none      &none  &none
+                     &none  &trans &kp RET  &none     &none
+            >;
+        };
+
+        // Reached by holding both outer thumbs (Tab/L2 + Grave/L1).
+        //   Top row:  devices 1-5 on Q W F P B          | bootloader (top-right corner)
+        //   Home row: A = show status on LED, R = USB/BT toggle | N = sleep now
+        //   Bottom:   Z = forget the current device's pairing
+        system_layer {
+            bindings = <
+&none  &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4    &none  &none       &none  &none  &none  &bootloader
+&none  &bt_led       &out OUT_TOG  &none         &none         &none           &none  &sleep_now  &none  &none  &none  &none
+&none  &bt BT_CLR    &none         &none         &none         &none           &none  &none       &none  &none  &none  &none
+                                   &trans        &trans        &trans          &trans &trans
+            >;
+        };
+    };
+};

@@ -1,0 +1,8 @@
+/ {
+    behaviors {
+        /omit-if-no-ref/ bt_led: bt_status_led {
+            compatible = "zmk,behavior-bt-status-led";
+            #binding-cells = <0>;
+        };
+    };
+};

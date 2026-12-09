@@ -1,0 +1,6 @@
+name: bt-status-led
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    dts_root: .

@@ -1,0 +1,42 @@
+config BT_STATUS_LED
+    bool "Show Bluetooth connection status on the RGB LED"
+    depends on !ZMK_RGB_UNDERGLOW
+    select LED_STRIP
+
+if BT_STATUS_LED
+
+config BT_STATUS_LED_BRIGHTNESS
+    int "LED brightness (1-255)"
+    range 1 255
+    default 48
+
+config BT_STATUS_LED_BLINK_ON_MS
+    int "How long each blink stays lit, in ms"
+    default 200
+
+config BT_STATUS_LED_BLINK_OFF_MS
+    int "Gap between blinks, in ms"
+    default 250
+
+config BT_STATUS_LED_PAIRING_REPEAT_MS
+    int "While pairing, how often to repeat the yellow blinks, in ms"
+    default 3000
+
+config BT_STATUS_LED_PAIRING_TIMEOUT_S
+    int "Stop repeating the pairing blinks after this many seconds"
+    default 120
+
+config BT_STATUS_LED_BOOT_DELAY_MS
+    int "Wait this long after power-on before the first status blink, in ms"
+    default 2000
+
+config BT_STATUS_LED_DEBOUNCE_MS
+    int "Wait for Bluetooth events to settle before showing, in ms"
+    default 300
+
+endif
+
+config ZMK_BEHAVIOR_BT_STATUS_LED
+    bool
+    default y
+    depends on DT_HAS_ZMK_BEHAVIOR_BT_STATUS_LED_ENABLED
